@@ -3,7 +3,7 @@
 1. Provision Supabase, the GitHub OAuth App, the GitHub App, a Tailscale OAuth client if needed, and an AI API key if needed.
 2. Apply both SQL migrations in `supabase/migrations/` in filename order before deploying.
 3. Set all production secrets in Vercel's encrypted environment settings; use `.env.example` as the inventory.
-4. Configure Supabase GitHub sign-in callback as `https://<project-ref>.supabase.co/auth/v1/callback`. Configure the direct-link OAuth callback as `https://<app-domain>/api/github/callback`.
+4. Configure the GitHub OAuth App callback as `https://<app-domain>/api/github/callback`. FLIX GitHub sign-in does not require enabling the GitHub provider in Supabase.
 5. Configure GitHub App setup URL as `https://<app-domain>/api/github/install/callback`.
 6. Set Supabase site and redirect URLs to the deployed HTTPS origin and `/auth/callback`.
 7. Deploy, then test with two distinct accounts and repositories to confirm ownership isolation, workflow permissions, dispatch, status polling, and cancellation.

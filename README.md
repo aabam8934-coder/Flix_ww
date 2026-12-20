@@ -37,7 +37,7 @@ Set all required values in `.env.local`; never commit it. Create a 32-byte encry
 openssl rand -base64 32
 ```
 
-Apply the SQL migration in `supabase/migrations/202612190001_initial_schema.sql` using the Supabase SQL editor or Supabase CLI. Configure Supabase Auth email/password and GitHub providers, including the callback URLs listed below. Run the app:
+Apply the SQL migrations in `supabase/migrations/` using the Supabase SQL editor or Supabase CLI. Configure Supabase Auth email/password. GitHub sign-up and sign-in use FLIX's GitHub OAuth callback directly and do not require enabling GitHub as a Supabase Auth provider. Run the app:
 
 ```bash
 npm run dev
@@ -49,9 +49,9 @@ npm run dev
 2. Apply both migrations in order. The first creates the profile trigger, ownership tables, RLS policies, encrypted-credentials table, and rate-limit RPC. The second adds GitHub workflow/run tracking fields.
 3. Keep the service-role key server-only. Do not grant the `integration_secrets`, `vm_secrets`, or rate-limit tables to `anon` or `authenticated`.
 4. In **Authentication → URL Configuration**, set the site URL to `NEXT_PUBLIC_APP_URL`. Add `NEXT_PUBLIC_APP_URL/auth/callback` to the redirect allow list.
-5. Enable email/password. For Supabase GitHub sign-in, create/configure a separate GitHub OAuth provider credential in Supabase and set its callback URL to `https://YOUR_PROJECT.supabase.co/auth/v1/callback`.
+5. Enable email/password if you want to offer password accounts. GitHub sign-up/sign-in does not use Supabase's GitHub provider setting.
 
-The direct GitHub connection uses `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET`; configure that OAuth App's callback URL as `NEXT_PUBLIC_APP_URL/api/github/callback`. Use separate OAuth Apps for Supabase sign-in and direct identity linking because each provider needs its own callback.
+Configure the GitHub OAuth App used for sign-in and identity linking with callback URL `NEXT_PUBLIC_APP_URL/api/github/callback`. GitHub sign-in requests `read:user` and `user:email` so FLIX can verify the account's primary email before creating a Supabase session. Keep `GITHUB_OAUTH_CLIENT_SECRET` server-side.
 
 ## GitHub setup
 

@@ -16,7 +16,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
           <button className="w-full rounded-lg bg-electric px-4 py-3 font-semibold text-white hover:bg-blue-500">Create account</button>
         </form>
         <div className="my-5 flex items-center gap-3 text-xs text-slate-600"><span className="h-px flex-1 bg-line" />OR<span className="h-px flex-1 bg-line" /></div>
-        <a href="/auth/github" className="block rounded-lg border border-line px-4 py-3 text-center text-sm font-medium hover:bg-white/[.04]">Continue with GitHub</a>
+        <a href="/auth/github?flow=signup" className="block rounded-lg border border-line px-4 py-3 text-center text-sm font-medium hover:bg-white/[.04]">Continue with GitHub</a>
         <p className="mt-6 text-center text-sm text-slate-400">Already registered? <Link href="/login" className="text-blue-300 hover:text-blue-200">Log in</Link></p>
       </section>
     </main>
