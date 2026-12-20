@@ -11,3 +11,7 @@
 9. Monitor GitHub Actions limits and database rate limits. Never log request bodies, tokens, private keys, or passwords.
 
 GitHub-hosted Windows runners are temporary CI workers, not virtual PCs. FLIX does not integrate a paid VPS provider or expose a desktop connection.
+
+## Render deployment
+
+In the Render Web Service **Environment** settings, configure the required server-side variables from `.env.example`. In particular, set `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET` from the GitHub OAuth App credentials; the OAuth Client ID is different from a GitHub App ID. Set `NEXT_PUBLIC_APP_URL` to `https://flix-ww.onrender.com` (or your service's custom domain), then set the GitHub OAuth App's authorization callback URL to `https://flix-ww.onrender.com/api/github/callback`. Save the environment changes and redeploy the service.
