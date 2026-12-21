@@ -6,6 +6,16 @@ import { getEnv } from "@/lib/env";
 const API = "https://api.github.com";
 const APP = "https://github.com";
 
+export class GitHubConnectionStorageError extends Error {
+  constructor(
+    readonly table: "github_connections" | "integration_secrets",
+    readonly code: string | undefined,
+  ) {
+    super(`Unable to save GitHub connection in public.${table}.`);
+    this.name = "GitHubConnectionStorageError";
+  }
+}
+
 export async function githubRequest<T>(path: string, token: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API}${path}`, {
     ...init,
@@ -48,18 +58,18 @@ export async function exchangeGitHubCode(code: string, redirectUri: string) {
 }
 
 export async function saveGitHubConnection(userId: string, login: string, token: string) {
+  const encrypted = encryptSecret(token);
   const admin = createSupabaseAdminClient();
   const { error } = await admin.from("github_connections").upsert(
     { user_id: userId, github_login: login, connected_at: new Date().toISOString() },
     { onConflict: "user_id" },
   );
-  if (error) throw new Error(`Unable to save GitHub connection: ${error.message}`);
-  const encrypted = encryptSecret(token);
+  if (error) throw new GitHubConnectionStorageError("github_connections", error.code);
   const { error: secretError } = await admin.from("integration_secrets").upsert(
     { user_id: userId, integration: "github_oauth", ...encrypted },
     { onConflict: "user_id,integration" },
   );
-  if (secretError) throw new Error(`Unable to store GitHub credential: ${secretError.message}`);
+  if (secretError) throw new GitHubConnectionStorageError("integration_secrets", secretError.code);
 }
 
 export async function getGitHubToken(userId: string) {

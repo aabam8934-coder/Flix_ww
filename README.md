@@ -46,7 +46,7 @@ npm run dev
 ## Supabase setup
 
 1. Create a Supabase project and copy its project URL, anon key, and service-role key into the matching environment variables.
-2. Apply both migrations in order. The first creates the profile trigger, ownership tables, RLS policies, encrypted-credentials table, and rate-limit RPC. The second adds GitHub workflow/run tracking fields.
+2. Apply all migrations in order. The first creates the profile trigger, ownership tables, RLS policies, encrypted-credentials table, and rate-limit RPC. The following migrations add GitHub workflow/run tracking fields and service-role grants for GitHub connection storage.
 3. Keep the service-role key server-only. Do not grant the `integration_secrets`, `vm_secrets`, or rate-limit tables to `anon` or `authenticated`.
 4. In **Authentication → URL Configuration**, set the site URL to `NEXT_PUBLIC_APP_URL`. Add `NEXT_PUBLIC_APP_URL/auth/callback` to the redirect allow list.
 5. Enable email/password if you want to offer password accounts. GitHub sign-up/sign-in does not use Supabase's GitHub provider setting.
@@ -86,6 +86,10 @@ See `.env.example`. `NEXT_PUBLIC_APP_URL`, Supabase URL/anon key, Supabase servi
 3. Set `NEXT_PUBLIC_APP_URL` to the canonical HTTPS deployment domain. Add the matching Supabase and GitHub callback URLs.
 4. Apply the Supabase migration before enabling account creation.
 5. Deploy. Verify email sign-up, GitHub identity linking and App installation, repository authorization, safe workflow creation, Actions dispatch/cancellation, and multi-user run isolation with test accounts.
+
+## Render deployment
+
+Set `CREDENTIAL_ENCRYPTION_KEY` in the Render Web Service environment to the full output of `openssl rand -base64 32`. It must decode to exactly 32 bytes. Keep it private and unchanged after storing credentials. Apply every Supabase migration, including `202612210001_github_connection_storage.sql`, before retrying GitHub sign-in.
 
 Use an external log/alerting service that redacts authorization headers and request bodies. Vercel function memory is not used as a rate limiter; rate limits are stored in Supabase.
 

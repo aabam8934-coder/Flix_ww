@@ -1,9 +1,24 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { getEnv } from "@/lib/env";
 
+export class CredentialEncryptionConfigError extends Error {
+  constructor() {
+    super("CREDENTIAL_ENCRYPTION_KEY is missing or must be canonical base64 encoding of exactly 32 random bytes.");
+    this.name = "CredentialEncryptionConfigError";
+  }
+}
+
 function key() {
-  const decoded = Buffer.from(getEnv("CREDENTIAL_ENCRYPTION_KEY"), "base64");
-  if (decoded.length !== 32) throw new Error("CREDENTIAL_ENCRYPTION_KEY must be a base64-encoded 32-byte key.");
+  let encoded: string;
+  try {
+    encoded = getEnv("CREDENTIAL_ENCRYPTION_KEY");
+  } catch {
+    throw new CredentialEncryptionConfigError();
+  }
+  const decoded = Buffer.from(encoded, "base64");
+  if (decoded.length !== 32 || decoded.toString("base64") !== encoded) {
+    throw new CredentialEncryptionConfigError();
+  }
   return decoded;
 }
 
